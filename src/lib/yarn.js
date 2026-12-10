@@ -2,7 +2,7 @@ import { createWriteStream } from "fs";
 import { mkdir } from "fs/promises";
 import { fetch } from "ofetch";
 import { dirname, join } from "path";
-import tar from "tar";
+import { extract } from "tar";
 import { getProjectPath } from "./project.js";
 import { withResolve } from "./promises.js";
 
@@ -44,14 +44,11 @@ async function extractVersionTar(version = "1.22.19") {
   const filePath = join(getProjectPath("yarn"), version, "yarn.tar.gz");
   const extractTo = join(dirname(filePath), "yarn");
   await mkdir(extractTo, { recursive: true });
-  await tar.x(
-    {
-      file: filePath,
-      strip: 1,
-      C: extractTo,
-    },
-    []
-  );
+  await extract({
+    file: filePath,
+    strip: 1,
+    cwd: extractTo,
+  });
 }
 
 async function createAlias(version = "1.22.19") {
